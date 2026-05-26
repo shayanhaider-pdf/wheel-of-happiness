@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Berlin Date Wheel</title>
+
+  <style>
+    :root {
+      --bg-1: #fff4e8;
+      --bg-2: #ffe8f1;
+      --bg-3: #e8f3ff;
+      --ink: #171717;
+      --muted: #6d6d6d;
+      --card: rgba(255, 255, 255, 0.86);
+      --border: rgba(0, 0, 0, 0.08);
+      --pink: #ff5c8a;
+      --coral: #ff7a59;
+      --yellow: #ffd166;
+      --blue: #4dabf7;
+      --green: #51cf66;
+      --purple: #b197fc;
+      --shadow: 0 22px 60px rgba(40, 30, 20, 0.15);
+      --radius-xl: 30px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 92, 138, 0.28), transparent 28%),
+        radial-gradient(circle at 92% 12%, rgba(255, 209, 102, 0.34), transparent 26%),
+        radial-gradient(circle at 50% 100%, rgba(77, 171, 247, 0.25), transparent 34%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2) 45%, var(--bg-3));
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--pink), var(--yellow));
+      box-shadow: 0 12px 28px rgba(255, 92, 138, 0.28);
+      font-size: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 4vw, 42px);
+      letter-spacing: -1.4px;
+      line-height: 1;
+    }
+
+    .tiny-line {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .control-strip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      margin-bottom: 16px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 8px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #555;
+      font-weight: 900;
+      padding-left: 2px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: rgba(255, 92, 138, 0.55);
+      box-shadow: 0 0 0 4px rgba(255, 92, 138, 0.12);
+    }
+
+    .strip-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      min-width: 150px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: #111;
+      color: white;
+      font-size: 12px;
+      font-weight: 850;
+      text-align: center;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .ready-button {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--pink), var(--coral));
+      color: white;
+      box-shadow: 0 12px 26px rgba(255, 92, 138, 0.28);
+    }
+
+    .reset-button {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.07);
+      color: #222;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(330px, 0.75fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .wheel-stage,
+    .result-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .wheel-stage {
+      position: relative;
+      min-height: calc(100vh - 150px);
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .wheel-stage::before {
+      content: "";
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9), transparent 68%);
+      z-index: 0;
+    }
+
+    .wheel-stage::after {
+      content: "♥";
+      position: absolute;
+      right: 28px;
+      bottom: 22px;
+      font-size: 58px;
+      color: rgba(255, 92, 138, 0.22);
+      transform: rotate(-12deg);
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(680px, 92vw);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      z-index: 1;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.16));
+    }
+
+    .pointer {
+      width: 0;
+      height: 0;
+      border-left: 22px solid transparent;
+      border-right: 22px solid transparent;
+      border-top: 42px solid #111;
+      position: absolute;
+      left: 50%;
+      top: -4px;
+      transform: translateX(-50%);
+      z-index: 5;
+      filter: drop-shadow(0 8px 8px rgba(0,0,0,0.22));
+    }
+
+    .spin-button {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 128px;
+      height: 128px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28), transparent 28%),
+        linear-gradient(135deg, #111, #343434);
+      color: white;
+      border: 8px solid white;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.32);
+      z-index: 6;
+      font-size: 20px;
+      letter-spacing: -0.3px;
+    }
+
+    .spin-button:hover {
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .wheel-hint {
+      position: absolute;
+      left: 22px;
+      bottom: 18px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #555;
+      font-weight: 800;
+      z-index: 2;
+    }
+
+    .result-panel {
+      min-height: calc(100vh - 150px);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-panel::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -70px;
+      top: -70px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.35);
+    }
+
+    .result-top {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 14px;
+    }
+
+    .result-kicker {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 92, 138, 0.14);
+      color: #b2184d;
+      font-size: 12px;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .winner-name {
+      font-size: clamp(27px, 4vw, 44px);
+      line-height: 1.02;
+      letter-spacing: -1.4px;
+      font-weight: 1000;
+      margin: 0;
+    }
+
+    .result-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .empty-result {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      min-height: 360px;
+      color: var(--muted);
+      font-weight: 750;
+      line-height: 1.45;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      background: rgba(0, 0, 0, 0.07);
+      color: #222;
+    }
+
+    .pill.pink { background: rgba(255, 92, 138, 0.16); color: #9d174d; }
+    .pill.blue { background: rgba(77, 171, 247, 0.16); color: #155e96; }
+    .pill.green { background: rgba(81, 207, 102, 0.16); color: #1f7a3a; }
+    .pill.yellow { background: rgba(255, 209, 102, 0.24); color: #875c00; }
+
+    .result-row {
+      padding: 11px 0;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .result-row strong {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .result-link {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 16px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #111, #333);
+      color: white;
+      font-weight: 950;
+      text-decoration: none;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.14);
+    }
+
+    .empty-message {
+      display: none;
+      margin-bottom: 12px;
+      background: rgba(180, 35, 24, 0.08);
+      color: #b42318;
+      border: 1px solid rgba(180, 35, 24, 0.18);
+      border-radius: var(--radius-lg);
+      padding: 13px 16px;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .locked-overlay {
+      display: none;
+      position: absolute;
+      inset: 18px;
+      z-index: 12;
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      place-items: center;
+      padding: 22px;
+    }
+
+    .locked-card {
+      max-width: 420px;
+      background: white;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      text-align: center;
+      animation: popIn 0.25s ease;
+    }
+
+    .locked-card h3 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.8px;
+    }
+
+    .locked-card p {
+      color: var(--muted);
+      margin: 0 0 18px;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .photo-input {
+      display: none;
+    }
+
+    .photo-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--pink), var(--coral));
+      color: white;
+      font-weight: 950;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(255, 92, 138, 0.28);
+    }
+
+    .photo-preview {
+      display: none;
+      margin: 14px auto 0;
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      object-fit: cover;
+      border: 4px solid white;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 10px;
+      height: 16px;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.96;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); }
+      100% { transform: translateY(calc(100vh + 40px)) rotate(760deg); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @media (max-width: 980px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .wheel-stage,
+      .result-panel {
+        min-height: auto;
+      }
+
+      .result-panel {
+        padding-bottom: 28px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 12px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .control-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .strip-actions {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+
+      .status-pill {
+        flex: 1 1 100%;
+      }
+
+      .ready-button,
+      .reset-button {
+        flex: 1;
+      }
+
+      .spin-button {
+        width: 108px;
+        height: 108px;
+        font-size: 17px;
+      }
+
+      .wheel-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">🎡</div>
+        <div>
+          <h1>Berlin Date Wheel</h1>
+          <div class="tiny-line">For spontaneous plans, tiny adventures, and cute chaos.</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="control-strip">
+      <div class="filters">
+        <div class="filter-group">
+          <label for="audienceFilter">Audience</label>
+          <select id="audienceFilter">
+            <option value="">Any</option>
+            <option value="single">Single</option>
+            <option value="couple">Couple</option>
+            <option value="group">Group</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="priceFilter">Price</label>
+          <select id="priceFilter">
+            <option value="">Any</option>
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="bookingFilter">Booking</label>
+          <select id="bookingFilter">
+            <option value="">Any</option>
+            <option value="yes">Needed</option>
+            <option value="no">Not needed</option>
+            <option value="maybe">Maybe</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="categoryFilter">Category</label>
+          <input
+            id="categoryFilter"
+            type="text"
+            placeholder="food, challenge, museum"
+          />
+        </div>
+      </div>
+
+      <div class="strip-actions">
+        <div id="count" class="status-pill">Loading...</div>
+        <button id="readyButton" class="ready-button">Load Wheel</button>
+        <button id="resetButton" class="reset-button">Reset</button>
+      </div>
+    </section>
+
+    <div id="emptyMessage" class="empty-message">
+      No entries matched your filters. Try fewer filters.
+    </div>
+
+    <main class="main-layout">
+      <section class="wheel-stage">
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <canvas id="wheelCanvas" width="700" height="700"></canvas>
+          <button id="spinButton" class="spin-button">Spin</button>
+
+          <div id="lockedOverlay" class="locked-overlay">
+            <div class="locked-card">
+              <h3>One memory first 📸</h3>
+              <p>
+                Upload or take a photo to unlock the next spin.
+                The photo stays on this device.
+              </p>
+
+              <label for="photoInput" class="photo-label">Upload / Take photo</label>
+              <input
+                id="photoInput"
+                class="photo-input"
+                type="file"
+                accept="image/*"
+                capture="environment"
+              />
+
+              <img id="photoPreview" class="photo-preview" alt="Uploaded preview" />
+            </div>
+          </div>
+        </div>
+
+        <div class="wheel-hint">Spin first. Overthink later.</div>
+      </section>
+
+      <aside class="result-panel">
+        <div class="result-top">
+          <div class="result-kicker">Tonight’s pick</div>
+          <h2 id="winnerName" class="winner-name">Spin the wheel</h2>
+        </div>
+
+        <div id="resultContent" class="result-content">
+          <div class="empty-result">
+            Load the wheel, spin it, and your plan will appear here.
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxPMQ16N-1yUljCWmoUKqZns1hIrFz8dYRBc6h0pLATavPgHbF32PYw1wRBm_VCy-Gk4A/exec";
+
+    let activities = [];
+    let filteredActivities = [];
+    let currentRotation = 0;
+    let isSpinning = false;
+    let wheelLocked = false;
+
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const readyButton = document.getElementById("readyButton");
+    const resetButton = document.getElementById("resetButton");
+    const spinButton = document.getElementById("spinButton");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const count = document.getElementById("count");
+    const resultContent = document.getElementById("resultContent");
+    const winnerName = document.getElementById("winnerName");
+    const lockedOverlay = document.getElementById("lockedOverlay");
+    const photoInput = document.getElementById("photoInput");
+    const photoPreview = document.getElementById("photoPreview");
+
+    const audienceFilter = document.getElementById("audienceFilter");
+    const priceFilter = document.getElementById("priceFilter");
+    const bookingFilter = document.getElementById("bookingFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
+
+    function normalize(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function fieldMatchesFilter(fieldValue, selectedFilter) {
+      const field = normalize(fieldValue);
+      const filter = normalize(selectedFilter);
+
+      if (!filter) return true;
+      if (!field) return true;
+
+      return field.includes(filter);
+    }
+
+    async function loadActivitiesFromGoogleSheet() {
+      try {
+        count.textContent = "Loading...";
+
+        const response = await fetch(GOOGLE_SHEET_API_URL);
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error("Google Sheet did not return a list.");
+        }
+
+        activities = data
+          .filter(function(item) {
+            return item.name && String(item.name).trim() !== "";
+          })
+          .map(function(item) {
+            return {
+              id: item.id || "",
+              name: item.name || "",
+              category: item.category || "",
+              time_or_duration: item.time_or_duration || "",
+              expires_or_end_date: item.expires_or_end_date || "",
+              location: item.location || "",
+              district: item.district || "",
+              audience: item.audience || "",
+              single_or_group: item.single_or_group || "",
+              price_type: item.price_type || "",
+              price_estimate_eur: item.price_estimate_eur || "",
+              booking_needed: item.booking_needed || "",
+              source: item.source || "",
+              source_url: item.source_url || "",
+              wheel_tag: item.wheel_tag || "",
+              indoor_outdoor: item.indoor_outdoor || "",
+              notes: item.notes || "",
+              active: item.active || ""
+            };
+          });
+
+        filteredActivities = activities;
+        drawWheel(filteredActivities, currentRotation);
+
+        count.textContent = `${activities.length} loaded`;
+      } catch (error) {
+        console.error("Error loading activities:", error);
+        count.textContent = "Load failed";
+      }
+    }
+
+    function getFilteredActivities() {
+      const selectedAudience = audienceFilter.value;
+      const selectedPrice = priceFilter.value;
+      const selectedBooking = bookingFilter.value;
+      const selectedCategory = categoryFilter.value;
+
+      return activities.filter(function(activity) {
+        const audienceMatch = fieldMatchesFilter(activity.audience, selectedAudience);
+        const priceMatch = fieldMatchesFilter(activity.price_type, selectedPrice);
+        const bookingMatch = fieldMatchesFilter(activity.booking_needed, selectedBooking);
+
+        const combinedCategory = `${activity.category || ""} ${activity.wheel_tag || ""}`;
+        const categoryMatch = fieldMatchesFilter(combinedCategory, selectedCategory);
+
+        return audienceMatch && priceMatch && bookingMatch && categoryMatch;
+      });
+    }
+
+    function drawWheel(items, rotation = 0) {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = 325;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!items.length) {
+        drawEmptyWheel();
+        return;
+      }
+
+      const sliceAngle = (2 * Math.PI) / items.length;
+
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(rotation);
+
+      items.forEach(function(item, index) {
+        const startAngle = index * sliceAngle;
+        const endAngle = startAngle + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, startAngle, endAngle);
+        ctx.closePath();
+
+        ctx.fillStyle = getSliceColor(index);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(startAngle + sliceAngle / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#111";
+        ctx.font = items.length > 45 ? "8px Arial" : items.length > 30 ? "9px Arial" : items.length > 18 ? "11px Arial" : "14px Arial";
+
+        const label = shortenText(item.name, items.length > 40 ? 15 : items.length > 25 ? 20 : 32);
+        ctx.fillText(label, radius - 20, 4);
+        ctx.restore();
+      });
+
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+      ctx.strokeStyle = "#111";
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 74, 0, 2 * Math.PI);
+      ctx.fillStyle = "#111";
+      ctx.fill();
+    }
+
+    function drawEmptyWheel() {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = 325;
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(0,0,0,0.12)";
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      ctx.fillStyle = "#777";
+      ctx.font = "24px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("Load the wheel", centerX, centerY);
+    }
+
+    function getSliceColor(index) {
+      const colors = [
+        "#ff5c8a",
+        "#ffd166",
+        "#4dabf7",
+        "#51cf66",
+        "#b197fc",
+        "#ff922b",
+        "#63e6be",
+        "#f783ac",
+        "#74c0fc",
+        "#d8f5a2",
+        "#ffa8a8",
+        "#c0eb75"
+      ];
+
+      return colors[index % colors.length];
+    }
+
+    function shortenText(text, maxLength) {
+      if (!text) return "";
+      return text.length > maxLength ? text.slice(0, maxLength - 3) + "..." : text;
+    }
+
+    function formatPrice(item) {
+      const type = item.price_type || "Unknown";
+      const estimate = item.price_estimate_eur;
+
+      if (!estimate) return type;
+      return `${type} · approx. €${estimate}`;
+    }
+
+    function showResult(item) {
+      winnerName.textContent = item.name || "Unknown";
+
+      resultContent.innerHTML = `
+        <div class="pill-row">
+          <span class="pill pink">${item.category || "No category"}</span>
+          <span class="pill blue">${item.audience || "Audience unknown"}</span>
+          <span class="pill green">${item.indoor_outdoor || "Venue unknown"}</span>
+          <span class="pill yellow">${formatPrice(item)}</span>
+        </div>
+
+        <div class="result-row">
+          <strong>Time / Duration</strong>
+          ${item.time_or_duration || "Unknown"}
+        </div>
+
+        <div class="result-row">
+          <strong>Expires / End Date</strong>
+          ${item.expires_or_end_date || "No expiry listed"}
+        </div>
+
+        <div class="result-row">
+          <strong>Location</strong>
+          ${item.location || "Unknown"}${item.district ? " · " + item.district : ""}
+        </div>
+
+        <div class="result-row">
+          <strong>Booking Needed</strong>
+          ${item.booking_needed || "Unknown"}
+        </div>
+
+        <div class="result-row">
+          <strong>Single / Group</strong>
+          ${item.single_or_group || "Unknown"}
+        </div>
+
+        <div class="result-row">
+          <strong>Notes</strong>
+          ${item.notes || "No notes"}
+        </div>
+
+        ${
+          item.source_url
+            ? `<a class="result-link" href="${item.source_url}" target="_blank">Open link</a>`
+            : ""
+        }
+      `;
+    }
+
+    function getWinningIndex(finalRotation, itemCount) {
+      const sliceAngle = (2 * Math.PI) / itemCount;
+      const pointerAngle = (3 * Math.PI) / 2;
+
+      const normalizedRotation =
+        ((finalRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+
+      const adjustedAngle =
+        ((pointerAngle - normalizedRotation) + 2 * Math.PI) % (2 * Math.PI);
+
+      return Math.floor(adjustedAngle / sliceAngle);
+    }
+
+    function fireConfetti() {
+      const colors = ["#ff5c8a", "#ffd166", "#4dabf7", "#51cf66", "#b197fc", "#ff922b"];
+
+      for (let i = 0; i < 120; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = 1.8 + Math.random() * 1.8 + "s";
+        piece.style.animationDelay = Math.random() * 0.22 + "s";
+        piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+        document.body.appendChild(piece);
+
+        setTimeout(function() {
+          piece.remove();
+        }, 3900);
+      }
+    }
+
+    function lockWheel() {
+      wheelLocked = true;
+      spinButton.disabled = true;
+      lockedOverlay.style.display = "grid";
+      photoInput.value = "";
+      photoPreview.style.display = "none";
+      photoPreview.src = "";
+    }
+
+    function unlockWheelWithPhoto(file) {
+      if (!file) return;
+
+      const imageURL = URL.createObjectURL(file);
+      photoPreview.src = imageURL;
+      photoPreview.style.display = "block";
+
+      setTimeout(function() {
+        wheelLocked = false;
+        spinButton.disabled = false;
+        lockedOverlay.style.display = "none";
+      }, 600);
+    }
+
+    readyButton.addEventListener("click", function() {
+      filteredActivities = getFilteredActivities();
+
+      if (!filteredActivities.length) {
+        emptyMessage.style.display = "block";
+        count.textContent = "0 loaded";
+        drawEmptyWheel();
+        return;
+      }
+
+      emptyMessage.style.display = "none";
+      count.textContent = `${filteredActivities.length} loaded`;
+
+      currentRotation = 0;
+      wheelLocked = false;
+      spinButton.disabled = false;
+      lockedOverlay.style.display = "none";
+
+      drawWheel(filteredActivities, currentRotation);
+
+      winnerName.textContent = "Spin the wheel";
+      resultContent.innerHTML = `
+        <div class="empty-result">
+          ${filteredActivities.length} ideas are ready. Press Spin.
+        </div>
+      `;
+    });
+
+    resetButton.addEventListener("click", function() {
+      audienceFilter.value = "";
+      priceFilter.value = "";
+      bookingFilter.value = "";
+      categoryFilter.value = "";
+
+      filteredActivities = activities;
+      currentRotation = 0;
+      wheelLocked = false;
+      isSpinning = false;
+
+      emptyMessage.style.display = "none";
+      lockedOverlay.style.display = "none";
+      spinButton.disabled = false;
+
+      count.textContent = `${activities.length} loaded`;
+      drawWheel(filteredActivities, currentRotation);
+
+      winnerName.textContent = "Spin the wheel";
+      resultContent.innerHTML = `
+        <div class="empty-result">
+          All ideas are back on the wheel.
+        </div>
+      `;
+    });
+
+    spinButton.addEventListener("click", function() {
+      if (isSpinning || wheelLocked || !filteredActivities.length) return;
+
+      isSpinning = true;
+      winnerName.textContent = "Spinning...";
+
+      const randomExtra = Math.random() * 2 * Math.PI;
+      const spinAmount = 8 * 2 * Math.PI + randomExtra;
+      const startRotation = currentRotation;
+      const endRotation = currentRotation + spinAmount;
+      const duration = 4300;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easedProgress = 1 - Math.pow(1 - progress, 4);
+
+        currentRotation =
+          startRotation + (endRotation - startRotation) * easedProgress;
+
+        drawWheel(filteredActivities, currentRotation);
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          currentRotation = endRotation;
+
+          const winningIndex = getWinningIndex(currentRotation, filteredActivities.length);
+          const winner = filteredActivities[winningIndex];
+
+          showResult(winner);
+          fireConfetti();
+          lockWheel();
+        }
+      }
+
+      requestAnimationFrame(animate);
+    });
+
+    photoInput.addEventListener("change", function(event) {
+      const file = event.target.files && event.target.files[0];
+      unlockWheelWithPhoto(file);
+    });
+
+    drawEmptyWheel();
+    loadActivitiesFromGoogleSheet();
+  </script>
+</body>
+</html>
